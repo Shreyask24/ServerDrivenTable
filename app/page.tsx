@@ -5,6 +5,38 @@ import useTableState from "@/hooks/useTableState";
 import { fetchUsers } from "@/lib/api";
 import { userColumns } from "./userColumns";
 import { exportToExcel } from "@/lib/helper";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+
+function ProductsFilters({
+  filters,
+  setFilters,
+}: {
+  filters: Record<string, string | number | undefined>;
+  setFilters: (v: Record<string, string | number | undefined>) => void;
+}) {
+  return (
+    <Select
+      value={typeof filters.role === "string" ? filters.role : ""}
+      onValueChange={(v) =>
+        setFilters({ role: v === "all" ? undefined : v, page: 1 })
+      }
+    >
+      <SelectTrigger className="w-40">
+        <SelectValue placeholder="Role" />
+      </SelectTrigger>
+
+      <SelectContent>
+        <SelectItem value="all">All Roles</SelectItem>
+        <SelectItem value="user">User</SelectItem>
+        <SelectItem value="admin">Admin</SelectItem>
+        <SelectItem value="moderator">Moderator</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+}
+
+
 
 export default function UsersPage() {
   const {
@@ -39,6 +71,13 @@ export default function UsersPage() {
     exportToExcel(filteredRows, "users.xlsx");
   }
 
+  function handleReset() {
+    setSearch("");
+    setFilters({});
+    setSort("", "asc");
+    setPage(1);
+  }
+
 
   return (
     <div className="p-6 px-5 md:px-10">
@@ -52,21 +91,17 @@ export default function UsersPage() {
         onSearchChange={setSearch}
         onPageChange={setPage}
         onSortChange={setSort}
-        filters={filters}
-        setFilters={setFilters}
+        filtersSlot={
+          <ProductsFilters filters={filters} setFilters={setFilters} />
+        }
         onExport={handleExport}
+        onReset={handleReset}
         queryKey={["users", page, limit, search, sortBy, sortOrder, filters]}
         queryFn={() =>
-          fetchUsers({
-            page,
-            limit,
-            search,
-            sortBy,
-            sortOrder,
-            filters,
-          })
+          fetchUsers({ page, limit, search, sortBy, sortOrder, filters })
         }
       />
+
     </div>
   );
 }
